@@ -26,10 +26,10 @@ table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;border-bottom:1p
 @media(max-width:600px){input,select,textarea{font-size:16px}main{padding:8px}}
 h2{margin:6px 0;font-size:18px}.ph{padding:5px 0;border-top:1px solid var(--bd)}.ph:first-of-type{margin-top:6px}.nat{font-size:17px;font-weight:700;margin-right:6px}.pr{color:var(--ac);font-weight:600}.mu{color:var(--mu);font-size:13px}
 </style></head><body>
-<dialog id="lg"><div style="display:flex;flex-direction:column;gap:8px;min-width:240px"><input id="em" type="email" placeholder="이메일" autocomplete="username"><input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password" onkeydown="if(event.key=='Enter')doLogin()"><div id="lm" class="mu"></div><div class="row"><button onclick="doLogin()">로그인</button><button onclick="document.getElementById('lg').close()">닫기</button></div></div></dialog><nav id="nav"></nav><main id="app"></main>
+<dialog id="lg"><div style="display:flex;flex-direction:column;gap:8px;min-width:240px"><input id="em" type="email" placeholder="이메일" autocomplete="username"><input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password" onkeydown="if(event.key=='Enter')doLogin()"><div id="lm" class="mu"></div><div class="row"><button onclick="doLogin()">로그인</button><button onclick="document.getElementById('lg').close()">닫기</button></div></div></dialog><nav id="nav"></nav><div id="st" class="mu" style="padding:2px 12px;text-align:center"></div><main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const SB_URL='https://wviyzfgicrrpaewzogmx.supabase.co/rest/v1/',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind2aXl6ZmdpY3JycGFld3pvZ214Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNjQ1ODIsImV4cCI6MjExMTc0MDU4Mn0.8AqpieR0XF66fcgW-KDLOymlfEIhM9Il-HxhDA9oWJU';
+const SB_URL='https://wviyzfgicrrpaewzogmx.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind2aXl6ZmdpY3JycGFld3pvZ214Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNjQ1ODIsImV4cCI6MjExMTc0MDU4Mn0.8AqpieR0XF66fcgW-KDLOymlfEIhM9Il-HxhDA9oWJU';
 let sb=null,user=null;
 const P={HKG:[245,132,'홍콩공항'],MK:[292,90,'몽콕'],TST:[300,104,'침사추이'],CEN:[318,122,'센트럴'],SW:[300,124,'셩완'],CT:[78,126,'코타이'],OLD:[72,104,'구시가지'],TP:[96,136,'타이파'],MAC:[112,150,'마카오공항']};
 const ROUTE=[['HKG','MK','TST'],['TST','CEN','SW','CT'],['CT','OLD','CT'],['TP','MAC']];
@@ -51,7 +51,7 @@ const DAYS=['사전','D1','D2','D3','D4'];
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
 let hist=[],last=JSON.stringify(S);
-function persist(){clearTimeout(tm);tm=setTimeout(async()=>{if(!sb||!user)return;const{error}=await sb.from('trip_state').upsert([{id:'public',data:{v:S.v,days:S.days,costs:S.costs}},{id:'private',data:{vouchers:S.vouchers}}]);if(error)alert('저장 실패: 다시 로그인해 주세요')},500)}
+function persist(){clearTimeout(tm);tm=setTimeout(async()=>{if(!sb||!user)return;const{error}=await sb.from('trip_state').upsert([{id:'public',data:{v:S.v,days:S.days,costs:S.costs}},{id:'private',data:{vouchers:S.vouchers}}]);st(error?'저장 실패: '+error.message:'저장됨 ✓',!!error)},500)}
 function save(){hist.push(last);if(hist.length>50)hist.shift();last=JSON.stringify(S);persist();nav()}
 function undo(){if(!hist.length)return;last=hist.pop();S=JSON.parse(last);persist();draw()}
 function adopt(s){S=s;if(!S.v||S.v<2){S.days=JSON.parse(JSON.stringify(ND));S.v=2;persist()}last=JSON.stringify(S);hist=[];draw()}
@@ -76,12 +76,19 @@ function cost(){const t={};DAYS.forEach(x=>t[x]=0);S.costs.forEach(c=>t[c.d]=(t[
 return`<div class="card"><div class="mu">총 비용 (2인)</div><div class="big">${won(tot)}</div><div class="mu">1인당</div><div class="big">${won(tot/2)}</div></div><div class="card"><table><tr><th>날짜</th><th>2인</th><th>1인당</th></tr>${DAYS.map(x=>`<tr><td>${x}</td><td>${won(t[x])}</td><td>${won(t[x]/2)}</td></tr>`).join('')}<tr><th>합계</th><th>${won(tot)}</th><th>${won(tot/2)}</th></tr></table></div>`+S.costs.map((c,j)=>`<div class="card crow"><select onchange="S.costs[${j}].d=this.value;draw();save()">${DAYS.map(x=>`<option ${x==c.d?'selected':''}>${x}</option>`).join('')}</select><input class="g" value="${e(c.n)}" placeholder="항목" onchange="S.costs[${j}].n=this.value;save()"><input type="number" inputmode="numeric" style="width:100%" value="${e(c.a)}" onchange="S.costs[${j}].a=+this.value;draw();save()"><button class="x" onclick="S.costs.splice(${j},1);draw();save()">×</button></div>`).join('')+`<button class="add" onclick="S.costs.push({d:'D1',n:'',a:0});draw();save()">+ 비용 추가 (원, 2인 기준)</button>`}
 function vou(){const f=(j,k,ph,x='')=>`<input class="${x||'w'}" placeholder="${ph}" value="${e(S.vouchers[j][k])}" onchange="S.vouchers[${j}].${k}=this.value;draw();save()">`;
 return S.vouchers.map((v,j)=>`<div class="card"><div class="row">${f(j,'k','구분','t')}${f(j,'n','바우처 이름','g')}<button class="x" onclick="S.vouchers.splice(${j},1);draw();save()">×</button></div>${f(j,'dt','날짜·시간')}${f(j,'no','예약번호')}${f(j,'url','바우처 링크 (https://...)')}${/^https:\/\//.test(v.url)?`<a href="${e(v.url)}" target="_blank" rel="noopener">🎫 바우처 열기</a>`:''}${f(j,'memo','메모')}</div>`).join('')+`<button class="add" onclick="S.vouchers.push({k:'',n:'',dt:'',no:'',url:'',memo:''});draw();save()">+ 바우처 추가</button>`}
-function draw(){if(!user&&tab=='v')tab='d0';nav();const a=document.getElementById('app');a.innerHTML=tab[0]=='d'&&tab!='db'?day(+tab[1]):tab=='cost'?cost():tab=='L'?lang():vou();document.querySelectorAll('textarea.ta').forEach(fit);if(!user){document.querySelectorAll('input,textarea,select').forEach(x=>{x.readOnly=true;if(x.tagName=='SELECT')x.disabled=true});document.querySelectorAll('.x,.add,nav button:first-child').forEach(x=>x.remove())}}
+function draw(){if(!user&&tab=='v')tab='d0';nav();const a=document.getElementById('app');a.innerHTML=tab[0]=='d'&&tab!='db'?day(+tab[1]):tab=='cost'?cost():tab=='L'?lang():vou();document.querySelectorAll('textarea.ta').forEach(fit);if(!user){document.querySelectorAll('#app input,#app textarea,#app select').forEach(x=>{x.readOnly=true;if(x.tagName=='SELECT')x.disabled=true});document.querySelectorAll('#app .x,#app .add,nav button:first-child').forEach(x=>x.remove())}}
 draw();
-async function start(){const{data:{session}}=await sb.auth.getSession();user=session?session.user:null;const{data}=await sb.from('trip_state').select('id,data');const m={};(data||[]).forEach(r=>m[r.id]=r.data);
-if(m.public){adopt({...JSON.parse(JSON.stringify(DEF)),...m.public,vouchers:(m.private&&m.private.vouchers)||[]})}else{S.vouchers=(m.private&&m.private.vouchers)||S.vouchers;adopt(S);if(user)persist()}}
+function st(t,bad){const x=document.getElementById('st');x.textContent=t;x.style.color=bad?'#d33':''}
+async function start(){
+try{const{data:{session}}=await sb.auth.getSession();user=session?session.user:null;
+const{data,error}=await sb.from('trip_state').select('id,data');if(error)throw error;
+const m={};(data||[]).forEach(r=>m[r.id]=r.data);
+if(m.public){adopt({...JSON.parse(JSON.stringify(DEF)),...m.public,vouchers:(m.private&&m.private.vouchers)||[]});st(user?'로그인됨 · 수정 가능':'서버 연결됨 · 읽기 전용')}
+else{adopt(S);st('서버에 저장된 데이터가 없습니다 (setup.sql 실행 확인)',true)}}
+catch(e){draw();st('서버 연결 실패: '+(e.message||e),true)}}
 function login(){document.getElementById('lg').showModal()}
-async function doLogin(){const{error}=await sb.auth.signInWithPassword({email:document.getElementById('em').value,password:document.getElementById('pw').value});if(error){document.getElementById('lm').textContent='로그인 실패';return}document.getElementById('lg').close();await start()}
+async function doLogin(){const{error}=await sb.auth.signInWithPassword({email:document.getElementById('em').value.trim(),password:document.getElementById('pw').value});if(error){document.getElementById('lm').textContent='로그인 실패: '+error.message;return}document.getElementById('lg').close();await start()}
 async function logout(){await sb.auth.signOut();user=null;S.vouchers=[];await start()}
-try{sb=supabase.createClient(SB_URL,SB_KEY);start()}catch(_){draw()}
+if(SB_URL.includes('YOUR-')||SB_KEY.includes('YOUR-'))st('index.html 맨 위의 SB_URL / SB_KEY를 입력하세요',true);
+else try{sb=supabase.createClient(SB_URL,SB_KEY);start()}catch(e){st('초기화 실패: '+e.message,true)}
 </script></body></html>
