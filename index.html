@@ -29,7 +29,7 @@ h2{margin:6px 0;font-size:18px}.ph{padding:5px 0;border-top:1px solid var(--bd)}
 <dialog id="lg"><div style="display:flex;flex-direction:column;gap:8px;min-width:240px"><input id="em" type="email" placeholder="이메일" autocomplete="username"><input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password" onkeydown="if(event.key=='Enter')doLogin()"><div id="lm" class="mu"></div><div class="row"><button onclick="doLogin()">로그인</button><button onclick="document.getElementById('lg').close()">닫기</button></div></div></dialog><nav id="nav"></nav><main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-const SB_URL='https://wviyzfgicrrpaewzogmx.supabase.co/rest/v1/',SB_KEY='sb_publishable__TpS_g72yDcx5pb7v2rBGg_vKy9Hfms';
+const SB_URL='https://wviyzfgicrrpaewzogmx.supabase.co/rest/v1/',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind2aXl6ZmdpY3JycGFld3pvZ214Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNjQ1ODIsImV4cCI6MjExMTc0MDU4Mn0.8AqpieR0XF66fcgW-KDLOymlfEIhM9Il-HxhDA9oWJU';
 let sb=null,user=null;
 const P={HKG:[245,132,'홍콩공항'],MK:[292,90,'몽콕'],TST:[300,104,'침사추이'],CEN:[318,122,'센트럴'],SW:[300,124,'셩완'],CT:[78,126,'코타이'],OLD:[72,104,'구시가지'],TP:[96,136,'타이파'],MAC:[112,150,'마카오공항']};
 const ROUTE=[['HKG','MK','TST'],['TST','CEN','SW','CT'],['CT','OLD','CT'],['TP','MAC']];
